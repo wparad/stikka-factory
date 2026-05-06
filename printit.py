@@ -28,6 +28,7 @@ from image_utils import (
     preper_image,
     apply_threshold,
     resize_image_to_width,
+    resize_image_to_max_dimensions,
     add_border,
     apply_histogram_equalization,
     img_concat_v,
@@ -355,7 +356,7 @@ else:
                         apply_threshold=apply_threshold,
                         add_border=add_border,
                         apply_histogram_equalization=apply_histogram_equalization,
-                        resize_image_to_width=resize_image_to_width,
+                        resize_image_to_max_dimensions=resize_image_to_max_dimensions,
                         preper_image=preper_image,
                         printer_info=selected_printer,
                     )

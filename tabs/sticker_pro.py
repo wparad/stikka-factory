@@ -82,8 +82,8 @@ def make_meme_text(image, top_text, bottom_text, font_size=20, outline_width=3):
     return meme_image
 
 
-def render(print_image,printer_info, apply_threshold, add_border, apply_histogram_equalization, 
-           resize_image_to_width, preper_image):
+def render(print_image, printer_info, apply_threshold, add_border, apply_histogram_equalization,
+           resize_image_to_max_dimensions, preper_image):
     """Render the Sticker Pro tab."""
     st.subheader(":printer: a sticker for pros")
     
@@ -183,18 +183,27 @@ def render(print_image,printer_info, apply_threshold, add_border, apply_histogra
             )
         
             
-            # Add target width in mm option
-            target_width_mm = st.number_input("Target Width (mm)", min_value=0, value=0, key="sticker_pro_width")
-            
-            # Disable rotation if target width is specified
-            rotate_disabled = target_width_mm > 0
+            # Max dimension options (set one or both; the other scales proportionally)
+            col_dim_w, col_dim_h = st.columns(2)
+            with col_dim_w:
+                max_width_mm = st.number_input("Max Width (mm)", min_value=0, value=0, key="sticker_pro_max_width")
+            with col_dim_h:
+                max_height_mm = st.number_input("Max Height (mm)", min_value=0, value=0, key="sticker_pro_max_height")
+
+            # Disable rotation when any max dimension is specified
+            rotate_disabled = max_width_mm > 0 or max_height_mm > 0
             rotate_checkbox = st.checkbox("rotate 90deg", value=False, disabled=rotate_disabled, key="sticker_pro_rotate")
             if rotate_disabled and rotate_checkbox:
-                st.info("Rotation disabled when target width is specified")
-            
-            # Apply target width resizing if specified
-            if target_width_mm > 0:
-                image = resize_image_to_width(image, target_width_mm, printer_info['label_width'])
+                st.info("Rotation disabled when max dimensions are specified")
+
+            # Apply max dimension resizing if specified
+            if max_width_mm > 0 or max_height_mm > 0:
+                image = resize_image_to_max_dimensions(
+                    image,
+                    max_width_mm or None,
+                    max_height_mm or None,
+                    printer_info['label_width'],
+                )
             
             if mirror_checkbox:
                 image = ImageOps.mirror(image)

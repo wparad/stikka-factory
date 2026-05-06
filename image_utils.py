@@ -56,6 +56,34 @@ def resize_image_to_width(image, target_width_mm, label_width, current_dpi=300):
     return resized_image
 
 
+def resize_image_to_max_dimensions(image, max_width_mm, max_height_mm, label_width, current_dpi=300):
+    """Resize image to fit within optional max width and/or height in mm, maintaining aspect ratio."""
+    if not max_width_mm and not max_height_mm:
+        return image
+
+    scale_factor = 1.0
+    if max_width_mm and max_height_mm:
+        scale_w = int((max_width_mm / 25.4) * current_dpi) / image.width
+        scale_h = int((max_height_mm / 25.4) * current_dpi) / image.height
+        scale_factor = min(scale_w, scale_h)
+    elif max_width_mm:
+        scale_factor = int((max_width_mm / 25.4) * current_dpi) / image.width
+    else:
+        scale_factor = int((max_height_mm / 25.4) * current_dpi) / image.height
+
+    new_width = int(image.width * scale_factor)
+    new_height = int(image.height * scale_factor)
+    resized_image = image.resize((new_width, new_height), Image.LANCZOS)
+
+    if new_width < label_width:
+        canvas = Image.new("RGB", (label_width, new_height), (255, 255, 255))
+        canvas.paste(resized_image, ((label_width - new_width) // 2, 0))
+        resized_image = canvas
+
+    logger.debug(f"Image resized from {image.width}x{image.height} to {resized_image.width}x{resized_image.height} pixels.")
+    return resized_image
+
+
 def add_border(image, border_width=1):
     """Add a thin black border around the image."""
     if image.mode == '1':
